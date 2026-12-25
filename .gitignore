@@ -1,0 +1,17 @@
+# secrets
+.env
+*.pem
+# terraform state can contain secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+# downloaded or generated data and models (kept in S3, not Git)
+data/
+models/
+# python and macOS
+.venv/
+__pycache__/
+.DS_Store
+# private: working instructions, plans, tickets and learning notes
+CLAUDE.md
+notes/
