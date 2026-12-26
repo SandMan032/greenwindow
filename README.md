@@ -80,7 +80,7 @@ python3 scripts/hourly_forecast_test.py
 
 - [x] Test the idea on real data
 - [x] Shared code, tests and CI
-- [ ] Collector: live readings saved to S3
+- [x] Collector: live readings saved to S3
 - [ ] Clean hourly table
 - [ ] Forecast model and API
 - [ ] First run on Kubernetes
