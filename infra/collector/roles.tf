@@ -30,5 +30,30 @@ resource "aws_iam_role_policy" "save_readings" {
       ]
     }]
   })
+}
 
+resource "aws_iam_role" "timer" {
+  name = "greenwindow-timer"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "scheduler.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "start_collector" {
+  name = "start-collector"
+  role = aws_iam_role.timer.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "lambda:InvokeFunction"
+      Resource = aws_lambda_function.collector.arn
+    }]
+  })
 }
