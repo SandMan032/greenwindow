@@ -51,12 +51,12 @@ was tested on 2026, month by month, and each month it was trained only on earlie
 
 The score is the average error in the hourly worker limit, on a scale of 0 to 20. Lower is better.
 
-| Hours ahead | Copy yesterday | Yesterday + today's difference | Model |
-|---|---|---|---|
-| 1 | 1.39 | **0.40** | 0.59 |
-| 3 | 1.39 | 0.85 | **0.82** |
-| 12 | 1.39 | 1.59 | **1.10** |
-| 24 | 1.38 | 2.00 | **1.19** |
+| Hours ahead | Copy yesterday | Yesterday + today's difference | Model    |
+| ----------- | -------------- | ------------------------------ | -------- |
+| 1           | 1.39           | **0.40**                       | 0.59     |
+| 3           | 1.39           | 0.85                           | **0.82** |
+| 12          | 1.39           | 1.59                           | **1.10** |
+| 24          | 1.38           | 2.00                           | **1.19** |
 
 - For the next hour or two, a one-line rule using the latest reading is better than the model.
 - From three hours ahead the model is better, and the gap grows. The full 24 hours are needed to see when
@@ -79,7 +79,7 @@ python3 scripts/hourly_forecast_test.py
 ## Progress
 
 - [x] Test the idea on real data
-- [ ] Shared code, tests and CI
+- [x] Shared code, tests and CI
 - [ ] Collector: live readings saved to S3
 - [ ] Clean hourly table
 - [ ] Forecast model and API
@@ -95,10 +95,10 @@ Python, scikit-learn, FastAPI, Docker, Kubernetes, GitHub Actions, Terraform and
 
 ## Folders
 
-| Folder | What is in it |
-|---|---|
-| `src/greenwindow/` | Code shared by every part |
-| `scripts/` | The tests that were run before building, to check that the idea works |
+| Folder             | What is in it                                                         |
+| ------------------ | --------------------------------------------------------------------- |
+| `src/greenwindow/` | Code shared by every part                                             |
+| `scripts/`         | The tests that were run before building, to check that the idea works |
 
 ## Limits
 
