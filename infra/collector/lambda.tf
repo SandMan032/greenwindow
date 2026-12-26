@@ -1,16 +1,8 @@
 data "archive_file" "code" {
   type        = "zip"
   output_path = "${path.module}/build/collector.zip"
-
-  source {
-    content  = file("${path.module}/../../src/greenwindow/__init__.py")
-    filename = "greenwindow/__init__.py"
-  }
-
-  source {
-    content  = file("${path.module}/../../src/greenwindow/collector.py")
-    filename = "greenwindow/collector.py"
-  }
+  source_dir  = "${path.module}/../../src"
+  excludes    = ["**/__pycache__/**"]
 }
 
 resource "aws_cloudwatch_log_group" "collector" {
