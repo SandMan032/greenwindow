@@ -51,9 +51,12 @@ resource "aws_iam_role_policy" "start_collector" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect   = "Allow"
-      Action   = "lambda:InvokeFunction"
-      Resource = aws_lambda_function.collector.arn
+      Effect = "Allow"
+      Action = "lambda:InvokeFunction"
+      Resource = [
+        aws_lambda_function.collector.arn,
+        aws_lambda_function.updater.arn,
+      ]
     }]
   })
 }
