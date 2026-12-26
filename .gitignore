@@ -5,6 +5,7 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfvars
 # downloaded or generated data and models (kept in S3, not Git)
 data/
 models/
