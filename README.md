@@ -3,6 +3,9 @@
 GreenWindow forecasts pressure on India's power grid and sets how much flexible computing can run each
 hour, scaling Kubernetes workers up when there is room and down at peak.
 
+It also tells you, hours ahead, when waiting work will finish. If a job is going to be late, you can move
+it to the front while there is still time.
+
 > **Status: in development.** The idea has been tested on real 2026 grid data. The system described below
 > is being built now. See [Progress](#progress).
 
@@ -44,34 +47,64 @@ flowchart LR
 
 It runs in two modes: **live**, on the current grid, and **replay**, which plays a past day at high speed.
 
-## Does the forecast help?
+## Does it work?
 
-This was tested before building anything. The model is a gradient-boosted tree model from scikit-learn. It
-was tested on 2026, month by month, and each month it was trained only on earlier data.
+These are tests on real 2026 grid data, not a running system. The model was always tested on months it had
+not learned from.
 
-The score is the average error in the hourly worker limit, on a scale of 0 to 20. Lower is better.
+### It keeps work out of the busiest hours
 
-| Hours ahead | Copy yesterday | Yesterday + today's difference | Model    |
-| ----------- | -------------- | ------------------------------ | -------- |
-| 1           | 1.39           | **0.40**                       | 0.59     |
-| 3           | 1.39           | 0.85                           | **0.82** |
-| 12          | 1.39           | 1.59                           | **1.10** |
-| 24          | 1.38           | 2.00                           | **1.19** |
+A simulated queue, compared with starting every job at once:
 
-- For the next hour or two, a one-line rule using the latest reading is better than the model.
-- From three hours ahead the model is better, and the gap grows. The full 24 hours are needed to see when
-  there will be room.
-- Copying yesterday struggles most on Sundays and Mondays, when the kind of day changes.
+| Jobs arrive | Work done in the busiest 20% of hours | With GreenWindow | Extra waiting |
+|---|---|---|---|
+| Evenly all day | 20% | **5%** | 1.5 hours |
+| During office hours | 8% | **3.5%** | 0.9 hours |
+| 100 jobs at 6 pm | 54% | **5%** | 7.4 hours |
+
+The price is waiting, so this suits work that can wait.
+
+### It knows when a queue will finish
+
+For 100 worker-hours of waiting work (10 workers for 10 hours, for example):
+
+| Estimate based on | Off by, on average |
+|---|---|
+| The current pace | 6.8 hours |
+| Copying yesterday | 1.2 hours |
+| Yesterday plus today's difference | 1.1 hours |
+| **The model** | **0.5 hours** |
+
+When it warns that a batch will miss its deadline, it is right 96% of the time, and it catches 95% of the
+late ones. Of the batches it warned about, 93% finish in time if they are moved to the front. The simulation
+assumes jobs of about an hour each.
+
+### Where the model is not the best
+
+The score here is the average error in the hourly worker limit, from 0 to 20. Lower is better.
+
+| Hours ahead | Copy yesterday | Yesterday + today's difference | Model |
+|---|---|---|---|
+| 1 | 1.38 | **0.40** | 0.60 |
+| 3 | 1.39 | 0.86 | **0.83** |
+| 12 | 1.39 | 1.60 | **1.13** |
+| 24 | 1.39 | 2.01 | **1.22** |
+
+- For the next hour or two, a one-line rule using the latest reading is better.
+- It does not know about public holidays yet. Its worst day of 2026 was Republic Day, a Monday that behaved
+  like a Sunday.
 
 <details>
-<summary>Run the test yourself</summary>
+<summary>Run the tests yourself</summary>
 
-You need Python 3. The reports are downloaded from Grid-India, one per day, so the first step takes a while.
+You need Python 3.14. The reports are downloaded from Grid-India, one per day, so that step takes a while.
 
 ```bash
-pip install pandas numpy scikit-learn xlrd
-python3 scripts/get_daily_reports.py 2025-06-25
-python3 scripts/hourly_forecast_test.py
+pip install -r requirements.txt xlrd
+python scripts/get_daily_reports.py 2025-06-25
+PYTHONPATH=src python scripts/build_table.py
+PYTHONPATH=src python -m greenwindow.evaluate data/clean/hourly.csv
+PYTHONPATH=src python scripts/claims_test.py
 ```
 
 </details>
@@ -103,7 +136,7 @@ Python, scikit-learn, FastAPI, Docker, Kubernetes, GitHub Actions, Terraform and
 ## Limits
 
 - This is a small demo. It does not change the grid, and it makes no claim about saving CO2 or money.
-- The forecast does not use weather data yet.
+- The forecast does not use weather data or a holiday calendar yet.
 
 ## Data
 
