@@ -23,35 +23,54 @@ def split(rows, month):
     return past, test
 
 
-def main(path):
-    net = load_net(path)
-    rows = make_inputs(net, net.index[8 * 24 :]).dropna()
+def evaluate(rows, live_start=True):
+    """Train and test month by month, print the results and return the scores."""
     months, tested = [], []
     month = FIRST_MONTH
     print("Average error in workers\n\nmonth  copy yesterday  live rule  model")
     while month < rows["start"].max():
         past, test = split(rows, month)
-        test = test.assign(model=predict(train(past), test))
+        test = test.assign(model=predict(train(past, live_start), test))
         scores = compare(test)
-        print(f"{month:%b}    {scores[0]:14.2f}  {scores[1]:9.2f}  {scores[2]:5.2f}")
+        show(f"{month:%b}", scores)
         months.append(scores)
         tested.append(test)
         month += pd.offsets.MonthBegin(1)
 
     tested = pd.concat(tested)
+    ahead = {
+        hours: compare(tested[tested["hours_ahead"] == hours])
+        for hours in (1, 3, 12, 24)
+    }
+    whole_day = compare(tested)
     print("\nhours ahead")
-    for ahead in (1, 3, 6, 12, 24):
-        scores = compare(tested[tested["hours_ahead"] == ahead])
-        print(f"{ahead:<6} {scores[0]:14.2f}  {scores[1]:9.2f}  {scores[2]:5.2f}")
+    for hours, scores in ahead.items():
+        show(f"{hours}", scores)
+    show("all", whole_day)
 
-    scores = compare(tested)
-    print(f"\nall    {scores[0]:14.2f}  {scores[1]:9.2f}  {scores[2]:5.2f}")
-    better = 100 * (1 - scores[2] / min(scores[:2]))
+    better = 100 * (1 - whole_day[2] / min(whole_day[:2]))
     won = sum(model < min(rules) for *rules, model in months)
-    passed = better >= PASS_MARK and won > len(months) / 2
+    passed = bool(better >= PASS_MARK and won > len(months) / 2)
     print(f"\n{better:.0f}% better than the best simple rule")
     print(f"{won} of {len(months)} months won")
     print("PASS" if passed else "FAIL")
+    return {
+        "whole_day_error": round(whole_day[2], 2),
+        "next_hour_error": round(ahead[1][2], 2),
+        "better_than_best_rule_percent": round(better),
+        "months_won": f"{won} of {len(months)}",
+        "passed": passed,
+    }
+
+
+def show(name, scores):
+    print(f"{name:7}{scores[0]:13.2f}  {scores[1]:9.2f}  {scores[2]:5.2f}")
+
+
+def load_rows(path):
+    """All forecasts we know the answer to."""
+    net = load_net(path)
+    return make_inputs(net, net.index[8 * 24 :]).dropna()
 
 
 def compare(rows):
@@ -61,4 +80,4 @@ def compare(rows):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    evaluate(load_rows(sys.argv[1]))

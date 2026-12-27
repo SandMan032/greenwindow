@@ -11,8 +11,11 @@ def starting_guess(rows, keep):
     return rows["yesterday"] + rows["today_vs_yesterday"] * share
 
 
-def train(rows):
-    """Learn from rows that already have an answer."""
+def train(rows, live_start=True):
+    """Learn from rows that already have an answer.
+
+    With live_start=False the starting guess is only yesterday. That was our first version.
+    """
     rows = rows.dropna(subset=[*INPUTS, "yesterday", "actual"])
 
     # How much of today's difference is left after 1, 2, ... 24 hours?
@@ -20,7 +23,7 @@ def train(rows):
     change = rows["actual"] - rows["yesterday"]
     ahead = rows["hours_ahead"]
     keep = (change * today).groupby(ahead).sum() / (today**2).groupby(ahead).sum()
-    keep = keep.fillna(0).to_dict()
+    keep = keep.fillna(0).to_dict() if live_start else dict.fromkeys(range(1, 25), 0)
 
     trees = HistGradientBoostingRegressor(
         max_iter=200,
