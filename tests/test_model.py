@@ -8,7 +8,7 @@ HOURS = pd.date_range("2026-01-01", periods=60 * 24, freq="h", tz="Asia/Kolkata"
 
 
 def test_the_model_learns_that_weekends_are_quieter():
-    weekend = HOURS.dayofweek >= 5
+    weekend = HOURS.day_of_week >= 5
     net = pd.Series(np.where(weekend, 160.0, 180.0), index=HOURS)
     rows = make_inputs(net, HOURS[30 * 24 : -24])
     model_error = np.abs(predict(train(rows), rows) - rows["actual"]).mean()

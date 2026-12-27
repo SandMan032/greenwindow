@@ -60,8 +60,8 @@ def make_inputs(net, starts):
                     "today_vs_yesterday": latest - latest_yesterday,
                     "level_vs_last_week": level - level_last_week,
                     "hour_of_day": target.hour,
-                    "weekday": target.dayofweek,
-                    "day_of_year": target.dayofyear,
+                    "weekday": target.day_of_week,
+                    "day_of_year": target.day_of_year,
                     "hours_ahead": ahead,
                 }
             )
