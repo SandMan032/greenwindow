@@ -56,11 +56,11 @@ not learned from.
 
 A simulated queue, compared with starting every job at once:
 
-| Jobs arrive | Work done in the busiest 20% of hours | With GreenWindow | Extra waiting |
-|---|---|---|---|
-| Evenly all day | 20% | **5%** | 1.5 hours |
-| During office hours | 8% | **3.5%** | 0.9 hours |
-| 100 jobs at 6 pm | 54% | **5%** | 7.4 hours |
+| Jobs arrive         | Work done in the busiest 20% of hours | With GreenWindow | Extra waiting |
+| ------------------- | ------------------------------------- | ---------------- | ------------- |
+| Evenly all day      | 20%                                   | **5%**           | 1.5 hours     |
+| During office hours | 8%                                    | **3.5%**         | 0.9 hours     |
+| 100 jobs at 6 pm    | 54%                                   | **5%**           | 7.4 hours     |
 
 The price is waiting, so this suits work that can wait.
 
@@ -68,12 +68,12 @@ The price is waiting, so this suits work that can wait.
 
 For 100 worker-hours of waiting work (10 workers for 10 hours, for example):
 
-| Estimate based on | Off by, on average |
-|---|---|
-| The current pace | 6.8 hours |
-| Copying yesterday | 1.2 hours |
-| Yesterday plus today's difference | 1.1 hours |
-| **The model** | **0.5 hours** |
+| Estimate based on                 | Off by, on average |
+| --------------------------------- | ------------------ |
+| The current pace                  | 6.8 hours          |
+| Copying yesterday                 | 1.2 hours          |
+| Yesterday plus today's difference | 1.1 hours          |
+| **The model**                     | **0.5 hours**      |
 
 When it warns that a batch will miss its deadline, it is right 96% of the time, and it catches 95% of the
 late ones. Of the batches it warned about, 93% finish in time if they are moved to the front. The simulation
@@ -83,12 +83,12 @@ assumes jobs of about an hour each.
 
 The score here is the average error in the hourly worker limit, from 0 to 20. Lower is better.
 
-| Hours ahead | Copy yesterday | Yesterday + today's difference | Model |
-|---|---|---|---|
-| 1 | 1.38 | **0.40** | 0.60 |
-| 3 | 1.39 | 0.86 | **0.83** |
-| 12 | 1.39 | 1.60 | **1.13** |
-| 24 | 1.39 | 2.01 | **1.22** |
+| Hours ahead | Copy yesterday | Yesterday + today's difference | Model    |
+| ----------- | -------------- | ------------------------------ | -------- |
+| 1           | 1.38           | **0.40**                       | 0.60     |
+| 3           | 1.39           | 0.86                           | **0.83** |
+| 12          | 1.39           | 1.60                           | **1.13** |
+| 24          | 1.39           | 2.01                           | **1.22** |
 
 - For the next hour or two, a one-line rule using the latest reading is better.
 - It does not know about public holidays yet. Its worst day of 2026 was Republic Day, a Monday that behaved
@@ -115,7 +115,7 @@ PYTHONPATH=src python scripts/claims_test.py
 - [x] Shared code, tests and CI
 - [x] Collector: live readings saved to S3
 - [x] Clean hourly table
-- [ ] Forecast model and API
+- [x] Forecast model and API
 - [ ] First run on Kubernetes
 - [ ] Job queue and controller
 - [ ] Replay and dashboard
