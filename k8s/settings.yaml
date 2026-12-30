@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forecaster-settings
+  namespace: greenwindow
+data:
+  TABLE: "s3://greenwindow-data-b55026359207bebca9c9a620ee/clean/hourly.csv"
+  AWS_DEFAULT_REGION: "ap-south-1"

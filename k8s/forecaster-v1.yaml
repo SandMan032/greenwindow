@@ -19,9 +19,13 @@ spec:
       containers:
         - name: forecaster
           image: greenwindow-forecaster:v1
-          env:
-            - name: TABLE
-              value: /tmp/hourly.csv
+          envFrom:
+            - configMapRef:
+                name: forecaster-settings
+            - secretRef:
+                name: aws-keys
+                optional: true
+
           ports:
             - containerPort: 8000
 
