@@ -60,3 +60,35 @@ resource "aws_iam_role_policy" "start_collector" {
     }]
   })
 }
+
+data "aws_caller_identity" "me" {}
+
+resource "aws_iam_role" "reader" {
+  name = "greenwindow-reader"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.me.account_id}:root" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "read_table" {
+  name = "read-table"
+  role = aws_iam_role.reader.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "s3:GetObject"
+      Resource = "${aws_s3_bucket.data.arn}/clean/*"
+    }]
+  })
+}
+
+output "reader_role" {
+  value = aws_iam_role.reader.arn
+}
