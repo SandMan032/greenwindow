@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forecaster-v1
+  namespace: greenwindow
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forecaster
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: forecaster
+        version: v1
+    spec:
+      containers:
+        - name: forecaster
+          image: greenwindow-forecaster:v1
+          env:
+            - name: TABLE
+              value: /tmp/hourly.csv
+          ports:
+            - containerPort: 8000
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forecaster-v1
+  namespace: greenwindow
+spec:
+  selector:
+    app: forecaster
+    version: v1
+  ports:
+    - port: 8000
+      targetPort: 8000

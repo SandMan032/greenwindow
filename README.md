@@ -66,20 +66,15 @@ The price is waiting, so this suits work that can wait.
 
 ### It knows when a queue will finish
 
-For 100 worker-hours of waiting work (10 workers for 10 hours, for example):
+For 100 worker-hours of waiting work (10 workers for 10 hours, for example), GreenWindow's estimate is off by
+about **half an hour** on average. Assuming that the current pace continues is off by almost 7 hours, because it
+misses the evening slowdown.
 
-| Estimate based on                 | Off by, on average |
-| --------------------------------- | ------------------ |
-| The current pace                  | 6.8 hours          |
-| Copying yesterday                 | 1.2 hours          |
-| Yesterday plus today's difference | 1.1 hours          |
-| **The model**                     | **0.5 hours**      |
+When it warns that a batch will miss its deadline, it is right 95% of the time, and it catches 96% of the late
+ones. Of the batches it warned about, 93% finish in time if they are moved to the front. The simulation assumes
+jobs of about an hour each.
 
-When it warns that a batch will miss its deadline, it is right 96% of the time, and it catches 95% of the
-late ones. Of the batches it warned about, 93% finish in time if they are moved to the front. The simulation
-assumes jobs of about an hour each.
-
-### Where the model is not the best
+### How good is the model?
 
 The score here is the average error in the hourly worker limit, from 0 to 20. Lower is better.
 
@@ -91,6 +86,7 @@ The score here is the average error in the hourly worker limit, from 0 to 20. Lo
 | 24          | 1.39           | 2.01                           | **1.22** |
 
 - For the next hour or two, a one-line rule using the latest reading is better.
+- Over all 24 hours it scores 1.07, which is 23% better than copying yesterday (1.39).
 - It does not know about public holidays yet. Its worst day of 2026 was Republic Day, a Monday that behaved
   like a Sunday.
 
@@ -132,6 +128,8 @@ Python, scikit-learn, FastAPI, Docker, Kubernetes, GitHub Actions, Terraform and
 | ------------------ | --------------------------------------------------------------------- |
 | `src/greenwindow/` | Code shared by every part                                             |
 | `scripts/`         | The tests that were run before building, to check that the idea works |
+| `infra/`           | The AWS parts, written in Terraform                                   |
+| `k8s/`             | The Kubernetes files                                                  |
 
 ## Limits
 
