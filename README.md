@@ -112,7 +112,7 @@ PYTHONPATH=src python scripts/claims_test.py
 - [x] Collector: live readings saved to S3
 - [x] Clean hourly table
 - [x] Forecast model and API
-- [ ] First run on Kubernetes
+- [x] First run on Kubernetes
 - [ ] Job queue and controller
 - [ ] Replay and dashboard
 - [ ] Canary releases with GitHub Actions
