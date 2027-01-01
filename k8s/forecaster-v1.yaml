@@ -25,7 +25,17 @@ spec:
             - secretRef:
                 name: aws-keys
                 optional: true
-
+          readinessProbe:
+            httpGet:
+              path: "/health"
+              port: 8000
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: "/health"
+              port: 8000
+            periodSeconds: 10
+            failureThreshold: 3
           ports:
             - containerPort: 8000
 
