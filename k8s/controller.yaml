@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: controller-settings
+  namespace: greenwindow
+data:
+  FORECASTER: http://forecaster-v1:8000
+  MAX_WORKERS: "20"
+  ROUND_SECONDS: "30"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: controller
+  namespace: greenwindow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: controller
+  template:
+    metadata:
+      labels:
+        app: controller
+    spec:
+      serviceAccountName: controller
+      containers:
+        - name: controller
+          image: greenwindow-controller:v1
+          command: ["python", "-m", "greenwindow.controller"]
+          envFrom:
+            - configMapRef:
+                name: controller-settings
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
