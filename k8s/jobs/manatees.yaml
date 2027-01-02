@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: manatees-1
+  namespace: greenwindow
+  labels:
+    app: worker
+spec:
+  suspend: true
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: manatees
+          image: greenwindow-jobs:v1
+          command: ["python", "-m", "jobs.manatees", "0.08"]
+          resources:
+            requests:
+              memory: 64Mi
+              cpu: 150m
+            limits:
+              memory: 128Mi
